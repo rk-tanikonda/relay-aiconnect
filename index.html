@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Relay — Incident replay</title>
+    <meta
+      name="description"
+      content="Replay an incident minute by minute and hand the next engineer a brief grounded in the data available at that moment."
+    />
+    <link rel="icon" href="./relay.svg" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img src="./relay.svg" width="32" alt="" /><strong>Relay</strong
+        ><span class="divider"></span
+        ><span class="subtitle">Incident replay</span>
+        <div class="spacer"></div>
+        <button id="help" class="icon" aria-label="How Relay works">
+          <i data-lucide="circle-help"></i>
+        </button>
+        <button id="import"><i data-lucide="upload"></i>Import CSV</button>
+        <button id="wallet">
+          <i data-lucide="wallet"></i><span>Connect AI</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <p id="storage" role="alert" hidden>
+        Tab storage is full or unavailable. Export your handoffs before
+        refreshing.
+      </p>
+      <div class="top">
+        <div>
+          <div class="eyebrow">
+            <span id="id"></span><span class="dot"></span
+            ><span id="source"></span>
+          </div>
+          <button id="switch" aria-label="Switch incident">
+            <span id="name"></span><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <button id="history">
+          <i data-lucide="history"></i>Saved <span id="number">0</span>
+        </button>
+      </div>
+      <div class="grid">
+        <div class="left">
+          <section class="chart">
+            <div class="metrics">
+              <button data-metric="rate"><span>Error rate</span><b></b></button>
+              <button data-metric="p95"><span>P95 latency</span><b></b></button>
+              <button data-metric="requests">
+                <span>Requests / min</span><b></b>
+              </button>
+            </div>
+            <div class="plotWrap">
+              <div id="plot"></div>
+              <input
+                type="range"
+                min="0"
+                step="1"
+                id="cursor"
+                aria-label="Replay cutoff minute"
+              />
+            </div>
+            <div class="player">
+              <button class="icon" id="prev" aria-label="Back one minute">
+                <i data-lucide="skip-back"></i>
+              </button>
+              <button class="icon" id="play" aria-label="Play replay"></button>
+              <button class="icon" id="next" aria-label="Forward one minute">
+                <i data-lucide="skip-forward"></i>
+              </button>
+              <span id="clock"></span><span class="spacer"></span>
+              <button id="speed" aria-label="Change playback speed">1×</button
+              ><button id="end">
+                To end<i data-lucide="arrow-right-to-line"></i>
+              </button>
+            </div>
+          </section>
+          <div class="logTitle">
+            <h2>Event log</h2>
+            <span id="eventCount"></span><span class="spacer"></span
+            ><button id="note"><i data-lucide="plus"></i>Add note</button>
+          </div>
+          <div id="log"></div>
+        </div>
+        <aside>
+          <section class="desk">
+            <div class="deskHead">
+              <i data-lucide="notebook-pen"></i>
+              <h2>Shift handoff</h2>
+              <span class="spacer"></span><span id="mode"></span>
+            </div>
+            <div id="evidence"></div>
+            <div class="actions">
+              <div id="live" hidden>
+                <label
+                  ><input type="checkbox" id="share" /> Include event text in AI
+                  requests</label
+                >
+                <form id="ask">
+                  <input
+                    id="question"
+                    placeholder="Ask about this window…"
+                    maxlength="600"
+                    aria-label="Ask about this window"
+                    required
+                  /><button aria-label="Ask AI">
+                    <i data-lucide="arrow-up"></i>
+                  </button>
+                </form>
+              </div>
+              <button id="run" class="primary"></button>
+              <button id="stop" hidden>Stop analysis</button>
+              <p id="hint"></p>
+              <div aria-live="polite" id="status"></div>
+              <div id="response"></div>
+              <details id="trace" hidden>
+                <summary>Tool activity</summary>
+                <div id="steps"></div>
+              </details>
+            </div>
+          </section>
+          <div class="byline">
+            <i data-lucide="cable"></i>TensorPass AI Connect<span
+              class="spacer"
+            ></span
+            ><a
+              href="https://github.com/rk-tanikonda/relay-aiconnect"
+              target="_blank"
+              rel="noopener"
+              >Source ↗</a
+            >
+          </div>
+        </aside>
+      </div>
+    </main>
+    <dialog id="modal" aria-labelledby="title">
+      <div class="modalHead">
+        <h2 id="title"></h2>
+        <span class="spacer"></span
+        ><button class="icon" id="close" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

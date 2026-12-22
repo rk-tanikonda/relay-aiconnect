@@ -144,3 +144,36 @@ test("SDK guard checks replies even if the provider skips streaming", async () =
   };
   await assert.rejects(setup({ session }).run(), { stage: "answer" });
 });
+import { checkClaims } from "../src/review";
+test("check literal evidence, time cutoff and unsupported causation", () => {
+  const actual = examples[0].samples.slice(0, 37);
+  const good = {
+    ...draft,
+    impact: "11.61% at 14:27",
+    context: "Rollout at 14:14",
+  };
+  assert.deepEqual(checkClaims(good, actual, true), []);
+  assert.match(checkClaims(good, actual, false).join(), /14:14/);
+  const warnings = checkClaims(
+    { ...good, context: "Rollout led to 17% failures at 14:42." },
+    actual,
+    true,
+  );
+  assert.match(warnings[0], /17%.*14:42/);
+  assert.match(warnings[1], /causal/);
+  assert.match(
+    checkClaims(
+      { ...good, context: "Rollout at 14:14, leading to errors" },
+      actual,
+      true,
+    ).join(),
+    /causal/,
+  );
+});
+test("a clean window does not produce a fictional failure", async () => {
+  const { run, writes } = setup({
+    samples: [{ time: "12:00", errors: 0, requests: 100, p95: 45, event: "" }],
+  });
+  await run();
+  assert.match(writes[0].impact, /No failures/);
+});
